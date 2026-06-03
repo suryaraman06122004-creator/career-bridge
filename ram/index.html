@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Career Bridge — Browse colleges, compare fees, and manage admissions.">
+  <title>Career Bridge</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-brand">
+        <h1 class="site-title">Career Bridge</h1>
+        <p class="site-tagline">College Admission Portal</p>
+      </div>
+      <nav class="main-nav">
+        <button type="button" class="nav-btn active" data-nav="home">Home</button>
+        <button type="button" class="nav-btn" data-nav="admission">
+          Admission Card
+          <span class="badge" id="admission-badge">0</span>
+        </button>
+        <button type="button" class="nav-btn" data-nav="manage">Manage Menu</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <section id="home-section" class="section active">
+      <div class="section-header">
+        <h2>Browse Colleges</h2>
+        <p class="section-subtitle">Click a college card to add it to your admission list</p>
+        <div class="browse-toolbar">
+          <input type="search" id="college-search" class="search-input" placeholder="Search by name, place, fees, mobile...">
+          <p id="college-count" class="college-count"></p>
+        </div>
+        <div id="pagination" class="pagination hidden"></div>
+      </div>
+      <div id="college-grid" class="college-grid"></div>
+      <p id="empty-colleges" class="empty-state hidden">No colleges available. Use Manage Menu to add colleges.</p>
+    </section>
+
+    <aside id="admission-panel" class="admission-panel">
+      <div class="admission-panel-header">
+        <h2>Admission Card</h2>
+        <button type="button" class="close-panel-btn" id="close-admission-panel" aria-label="Close admission panel">&times;</button>
+      </div>
+      <div id="admission-list" class="admission-list"></div>
+      <p id="empty-admission" class="empty-state">No colleges selected yet. Click a college card to add.</p>
+      <div class="admission-actions">
+        <button type="button" class="btn btn-secondary" id="clear-admission">Clear All</button>
+        <button type="button" class="btn btn-primary" id="proceed-admission">Proceed to Admission</button>
+      </div>
+    </aside>
+    <div id="admission-overlay" class="overlay hidden"></div>
+  </main>
+
+  <!-- PIN Modal -->
+  <div id="pin-modal" class="modal hidden" role="dialog" aria-labelledby="pin-modal-title">
+    <div class="modal-content modal-sm">
+      <h2 id="pin-modal-title">Admin Access</h2>
+      <p class="modal-desc">Enter PIN to open Manage Menu</p>
+      <form id="pin-form">
+        <div class="form-group">
+          <label for="pin-input">PIN</label>
+          <input type="password" id="pin-input" maxlength="8" placeholder="Enter PIN" required autocomplete="off">
+        </div>
+        <p id="pin-error" class="error-msg hidden">Incorrect PIN. Please try again.</p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="pin-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Manage Modal -->
+  <div id="manage-modal" class="modal hidden" role="dialog" aria-labelledby="manage-modal-title">
+    <div class="modal-content modal-lg">
+      <div class="modal-header">
+        <h2 id="manage-modal-title">Manage Menu</h2>
+        <button type="button" class="close-modal-btn" id="close-manage" aria-label="Close manage panel">&times;</button>
+      </div>
+
+      <div class="manage-toolbar">
+        <div class="toolbar-actions">
+          <label class="btn btn-secondary file-label">
+            Import JSON
+            <input type="file" id="import-json" accept=".json,application/json" hidden>
+          </label>
+          <button type="button" class="btn btn-secondary" id="export-json">Export JSON</button>
+        </div>
+      </div>
+
+      <div class="quick-add-section">
+        <h3 id="form-title">Quick Add College</h3>
+        <p class="form-help">Enter college name and fees (numbers). Mobile number is optional. Tap Edit to change any college.</p>
+        <form id="college-form" class="quick-add-form">
+          <input type="hidden" id="college-id">
+          <div class="quick-add-row">
+            <div class="form-group">
+              <label for="college-name">College Name *</label>
+              <input type="text" id="college-name" required placeholder="ABC Engineering College" autocomplete="organization">
+            </div>
+            <div class="form-group">
+              <label for="college-mobile">Mobile Number</label>
+              <input type="tel" id="college-mobile" inputmode="tel" placeholder="9876543210" autocomplete="tel">
+            </div>
+          </div>
+          <div class="quick-add-row">
+            <div class="form-group">
+              <label for="college-fees">College Fees *</label>
+              <input type="text" id="college-fees" inputmode="numeric" required placeholder="80000">
+              <p class="field-hint">Enter amount in numbers — e.g. 80000 (₹ added automatically)</p>
+            </div>
+            <div class="form-group">
+              <label for="college-hostel">Hostel Fees</label>
+              <input type="text" id="college-hostel" inputmode="numeric" placeholder="40000 (optional)">
+            </div>
+          </div>
+          <div class="quick-add-row">
+            <div class="form-group">
+              <label for="college-place">College Place</label>
+              <input type="text" id="college-place" placeholder="Chennai (optional)">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="college-photo-url">Image from Any Website</label>
+            <div class="photo-url-row">
+              <input type="text" id="college-photo-url" placeholder="Paste image link — e.g. https://college-site.com/photo.jpg">
+              <button type="button" class="btn btn-secondary" id="preview-photo-btn">Preview</button>
+              <button type="button" class="btn btn-secondary" id="paste-photo-btn">Paste Link</button>
+            </div>
+            <p class="field-hint">Copy image address from Google, college website, Wikipedia, or any site — then paste here.</p>
+          </div>
+          <div class="photo-options">
+            <label class="file-label-sm">
+              Or upload from computer
+              <input type="file" id="college-photo-file" accept="image/*" hidden>
+            </label>
+          </div>
+          <div id="photo-preview" class="photo-preview hidden">
+            <img id="photo-preview-img" src="" alt="Photo preview" referrerpolicy="no-referrer">
+            <p id="photo-preview-status" class="field-hint"></p>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary hidden" id="cancel-form">Cancel Edit</button>
+            <button type="submit" class="btn btn-primary" id="save-college">+ Add College</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="manage-list-section">
+        <div class="manage-list-header">
+          <h3>Saved Colleges</h3>
+          <input type="search" id="manage-search" class="search-input search-input-sm" placeholder="Search colleges...">
+        </div>
+        <p id="manage-count" class="college-count"></p>
+        <div id="manage-list" class="manage-list"></div>
+        <div id="manage-pagination" class="pagination hidden"></div>
+        <p id="empty-manage" class="empty-state hidden">No colleges yet. Use the form above to add one.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
